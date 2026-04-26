@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat Transaksi - Senja Bank</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #0a3d62;
+            --accent: #38ada9;
+            --bg: #f4f7f6;
+            --white: #ffffff;
+            --text: #2d3436;
+            --red: #e74c3c;
+            --green: #2ecc71;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg); color: var(--text); }
+
+        /* Sidebar Navigation */
+        .sidebar { width: 260px; height: 100vh; background: var(--primary); position: fixed; padding: 30px 20px; color: white; }
+        .sidebar .logo { font-size: 22px; font-weight: 700; margin-bottom: 50px; text-align: center; }
+        .sidebar .logo span { color: var(--accent); }
+        .nav-menu { list-style: none; }
+        .nav-menu li { margin-bottom: 15px; }
+        .nav-menu a { color: rgba(255,255,255,0.7); text-decoration: none; display: flex; align-items: center; padding: 12px 15px; border-radius: 10px; transition: 0.3s; }
+        .nav-menu a.active { background: var(--accent); color: white; }
+        .nav-menu i { margin-right: 15px; width: 20px; }
+
+        .main-content { margin-left: 260px; padding: 40px; }
+
+        /* Filter Section */
+        .filter-card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            gap: 20px;
+            align-items: flex-end;
+        }
+        .filter-group { flex: 1; }
+        .filter-group label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 8px; color: var(--primary); }
+        .filter-group input, .filter-group select {
+            width: 100%; padding: 12px; border: 1.5px solid #eee; border-radius: 10px; outline: none;
+        }
+
+        .btn-filter {
+            background: var(--primary); color: white; border: none; padding: 13px 30px;
+            border-radius: 10px; cursor: pointer; font-weight: 600; transition: 0.3s;
+        }
+        .btn-filter:hover { background: var(--accent); }
+
+        /* Transaction List */
+        .history-container { background: var(--white); border-radius: 20px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid #f8f9fa;
+            transition: 0.2s;
+        }
+        .transaction-item:hover { background: #fafafa; padding-left: 10px; padding-right: 10px; border-radius: 10px; }
+
+        .item-left { display: flex; gap: 15px; align-items: center; }
+        .icon-circle {
+            width: 45px; height: 45px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+        }
+        .icon-debit { background: rgba(231, 76, 60, 0.1); color: var(--red); }
+        .icon-credit { background: rgba(46, 204, 113, 0.1); color: var(--green); }
+
+        .item-info h4 { font-size: 1rem; margin-bottom: 4px; color: var(--text); }
+        .item-info p { font-size: 0.85rem; opacity: 0.6; }
+
+        .item-right { text-align: right; }
+        .amount { font-weight: 700; font-size: 1.05rem; }
+        .status-badge { font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; }
+        .status-success { background: #e8f5e9; color: #2e7d32; }
+
+        @media (max-width: 992px) {
+            .filter-card { flex-direction: column; align-items: stretch; }
+            .sidebar { width: 80px; }
+            .sidebar span { display: none; }
+            .main-content { margin-left: 80px; }
+        }
+
+        /* Pastikan bagian ini ada di dalam tag <style> setiap file */
+
+.sidebar { 
+    width: 260px; height: 100vh; background: var(--primary); 
+    position: fixed; padding: 30px 20px; color: white; z-index: 100; 
+}
+
+.nav-menu { list-style: none; margin-top: 20px; }
+
+.nav-menu li { margin-bottom: 10px; }
+
+.nav-menu a { 
+    color: rgba(255,255,255,0.7); 
+    text-decoration: none; 
+    display: flex; 
+    align-items: center; 
+    padding: 12px 15px; 
+    border-radius: 10px; 
+    transition: 0.3s ease; /* Ini yang bikin transisi hover halus */
+}
+
+/* EFEK HOVER: Saat kursor di atas menu */
+.nav-menu a:hover { 
+    background: rgba(255,255,255,0.15); 
+    color: white; 
+    transform: translateX(5px); /* Menu sedikit geser ke kanan saat di-hover */
+}
+
+/* MENU AKTIF: Menandakan halaman yang sedang dibuka */
+.nav-menu a.active { 
+    background: var(--accent); 
+    color: white; 
+    font-weight: 600;
+}
+
+.nav-menu i { margin-right: 15px; width: 20px; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo"><i class="fas fa-university"></i> <span>SENJA</span></div>
+       <ul class="nav-menu">
+    <li><a href="dashboard.html"><i class="fas fa-th-large"></i> <span>Dashboard</span></a></li>
+    <li><a href="transfer.html"><i class="fas fa-exchange-alt"></i> <span>Transfer</span></a></li>
+    <li><a href="daftar-transfer.html"><i class="fas fa-star"></i> <span>Daftar Favorit</span></a></li>
+    <li><a href="pembayaran.html"><i class="fas fa-file-invoice-dollar"></i> <span>Pembayaran</span></a></li>
+    <li><a href="riwayat.html"><i class="fas fa-history"></i> <span>Riwayat</span></a></li>
+    <li style="margin-top: 100px;"><a href="index.html" style="color: #ff7675;"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+</ul>
+    </aside>
+
+    <main class="main-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h2>Riwayat Transaksi</h2>
+            <button class="btn-filter" style="background: var(--accent);"><i class="fas fa-file-download"></i> Unduh PDF</button>
+        </div>
+
+        <div class="filter-card">
+            <div class="filter-group">
+                <label>Pilih Periode</label>
+                <select>
+                    <option>Bulan Ini (Maret 2026)</option>
+                    <option>Bulan Lalu (Februari 2026)</option>
+                    <option>Custom Tanggal</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Jenis Mutasi</label>
+                <select>
+                    <option>Semua Jenis</option>
+                    <option>Uang Masuk (Kredit)</option>
+                    <option>Uang Keluar (Debit)</option>
+                </select>
+            </div>
+            <button class="btn-filter"><i class="fas fa-search"></i> Cari Mutasi</button>
+        </div>
+
+        <div class="history-container" id="mutasi-list">
+    </div>
+
+<script>
+    // Cek apakah user sudah login
+if (localStorage.getItem('isLoggedIn') !== 'true') {
+    alert("Akses ditolak! Silakan login terlebih dahulu.");
+    window.location.href = 'index.html'; // Lempar balik ke login
+}
+    function loadMutasi() {
+        const riwayat = JSON.parse(localStorage.getItem('riwayat')) || [];
+        const container = document.getElementById('mutasi-list');
+        container.innerHTML = "";
+
+        riwayat.reverse().forEach(item => {
+            const html = `
+            <div class="transaction-item">
+                <div class="item-left">
+                    <div class="icon-circle ${item.tipe === 'income' ? 'icon-credit' : 'icon-debit'}">
+                        <i class="fas ${item.tipe === 'income' ? 'fa-arrow-down' : 'fa-arrow-up'}"></i>
+                    </div>
+                    <div class="item-info">
+                        <h4>${item.nama}</h4>
+                        <p>${item.tanggal} • Online Banking</p>
+                    </div>
+                </div>
+                <div class="item-right">
+                    <div class="amount" style="color: ${item.tipe === 'income' ? '#2ecc71' : '#e74c3c'}">
+                        ${item.tipe === 'income' ? '+' : '-'} Rp ${item.jumlah.toLocaleString('id-ID')}
+                    </div>
+                    <span class="status-badge status-success">Berhasil</span>
+                </div>
+            </div>`;
+            container.innerHTML += html;
+        });
+    }
+    window.onload = loadMutasi;
+</script>
+
+            <div class="transaction-item">
+                <div class="item-left">
+                    <div class="icon-circle icon-credit"><i class="fas fa-hand-holding-usd"></i></div>
+                    <div class="item-info">
+                        <h4>Transfer Masuk - Hilman Firmansyah</h4>
+                        <p>25 Mar 2026 • 09:45 WIB</p>
+                    </div>
+                </div>
+                <div class="item-right">
+                    <div class="amount" style="color: var(--green);">+ Rp 500.000</div>
+                    <span class="status-badge status-success">Berhasil</span>
+                </div>
+            </div>
+
+            <div class="transaction-item">
+                <div class="item-left">
+                    <div class="icon-circle icon-debit"><i class="fas fa-plug"></i></div>
+                    <div class="item-info">
+                        <h4>Token Listrik PLN - 122334455</h4>
+                        <p>24 Mar 2026 • 20:10 WIB</p>
+                    </div>
+                </div>
+                <div class="item-right">
+                    <div class="amount" style="color: var(--red);">- Rp 200.000</div>
+                    <span class="status-badge status-success">Berhasil</span>
+                </div>
+            </div>
+
+            <div class="transaction-item">
+                <div class="item-left">
+                    <div class="icon-circle icon-credit"><i class="fas fa-briefcase"></i></div>
+                    <div class="item-info">
+                        <h4>Gaji Payroll - Maret 2026</h4>
+                        <p>24 Mar 2026 • 08:00 WIB</p>
+                    </div>
+                </div>
+                <div class="item-right">
+                    <div class="amount" style="color: var(--green);">+ Rp 8.500.000</div>
+                    <span class="status-badge status-success">Berhasil</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

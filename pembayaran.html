@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pembayaran & Top Up - Senja Bank</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0a3d62;
+            --accent: #38ada9;
+            --bg: #f4f7f6;
+            --white: #ffffff;
+            --text: #2d3436;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg); color: var(--text); }
+
+        /* Sidebar Navigation */
+        .sidebar { width: 260px; height: 100vh; background: var(--primary); position: fixed; padding: 30px 20px; color: white; }
+        .sidebar .logo { font-size: 22px; font-weight: 700; margin-bottom: 50px; text-align: center; }
+        .sidebar .logo span { color: var(--accent); }
+        .nav-menu { list-style: none; }
+        .nav-menu li { margin-bottom: 15px; }
+        .nav-menu a { color: rgba(255,255,255,0.7); text-decoration: none; display: flex; align-items: center; padding: 12px 15px; border-radius: 10px; transition: 0.3s; }
+        .nav-menu a.active { background: var(--accent); color: white; }
+        .nav-menu i { margin-right: 15px; width: 20px; }
+
+        .main-content { margin-left: 260px; padding: 40px; }
+
+        /* Grid Category */
+        .pay-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .pay-card {
+            background: var(--white);
+            padding: 25px 15px;
+            border-radius: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            border: 1px solid transparent;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        }
+
+        .pay-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 20px rgba(56, 173, 169, 0.1);
+        }
+
+        .pay-card i {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .pay-card span { font-weight: 600; font-size: 0.9rem; color: var(--text); }
+
+        /* Modal / Pop Up Simulation */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background: white; padding: 35px; border-radius: 25px; width: 90%; max-width: 450px;
+        }
+        
+        input, select {
+            width: 100%; padding: 14px; margin: 10px 0 20px 0;
+            border: 1.5px solid #eee; border-radius: 12px; outline: none;
+        }
+
+        .btn-confirm {
+            width: 100%; padding: 15px; background: var(--primary); color: white;
+            border: none; border-radius: 12px; font-weight: 600; cursor: pointer;
+        }
+
+        /* Pastikan bagian ini ada di dalam tag <style> setiap file */
+
+.sidebar { 
+    width: 260px; height: 100vh; background: var(--primary); 
+    position: fixed; padding: 30px 20px; color: white; z-index: 100; 
+}
+
+.nav-menu { list-style: none; margin-top: 20px; }
+
+.nav-menu li { margin-bottom: 10px; }
+
+.nav-menu a { 
+    color: rgba(255,255,255,0.7); 
+    text-decoration: none; 
+    display: flex; 
+    align-items: center; 
+    padding: 12px 15px; 
+    border-radius: 10px; 
+    transition: 0.3s ease; /* Ini yang bikin transisi hover halus */
+}
+
+/* EFEK HOVER: Saat kursor di atas menu */
+.nav-menu a:hover { 
+    background: rgba(255,255,255,0.15); 
+    color: white; 
+    transform: translateX(5px); /* Menu sedikit geser ke kanan saat di-hover */
+}
+
+/* MENU AKTIF: Menandakan halaman yang sedang dibuka */
+.nav-menu a.active { 
+    background: var(--accent); 
+    color: white; 
+    font-weight: 600;
+}
+
+.nav-menu i { margin-right: 15px; width: 20px; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo"><i class="fas fa-university"></i> <span>SENJA</span></div>
+       <ul class="nav-menu">
+    <li><a href="dashboard.html"><i class="fas fa-th-large"></i> <span>Dashboard</span></a></li>
+    <li><a href="transfer.html"><i class="fas fa-exchange-alt"></i> <span>Transfer</span></a></li>
+    <li><a href="daftar-transfer.html"><i class="fas fa-star"></i> <span>Daftar Favorit</span></a></li>
+    <li><a href="pembayaran.html"><i class="fas fa-file-invoice-dollar"></i> <span>Pembayaran</span></a></li>
+    <li><a href="riwayat.html"><i class="fas fa-history"></i> <span>Riwayat</span></a></li>
+    <li style="margin-top: 100px;"><a href="index.html" style="color: #ff7675;"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+</ul>
+    </aside>
+
+    <main class="main-content">
+        <h2 style="margin-bottom: 10px;">Pembayaran & Top Up</h2>
+        <p style="opacity: 0.6; margin-bottom: 30px;">Pilih kategori layanan yang ingin Anda gunakan.</p>
+
+        <div class="pay-grid">
+            <div class="pay-card" onclick="openModal('Listrik PLN')">
+                <i class="fas fa-plug" style="color: #f1c40f;"></i>
+                <span>Listrik PLN</span>
+            </div>
+            <div class="pay-card" onclick="openModal('Pulsa & Data')">
+                <i class="fas fa-mobile-alt" style="color: #3498db;"></i>
+                <span>Pulsa & Data</span>
+            </div>
+            <div class="pay-card" onclick="openModal('Top Up E-Wallet')">
+                <i class="fas fa-wallet" style="color: #e67e22;"></i>
+                <span>E-Wallet</span>
+            </div>
+            <div class="pay-card" onclick="openModal('Internet & TV')">
+                <i class="fas fa-wifi" style="color: #9b59b6;"></i>
+                <span>Internet & TV</span>
+            </div>
+            <div class="pay-card" onclick="openModal('PDAM')">
+                <i class="fas fa-tint" style="color: #2ecc71;"></i>
+                <span>PDAM</span>
+            </div>
+            <div class="pay-card" onclick="openModal('BPJS')">
+                <i class="fas fa-heartbeat" style="color: #e74c3c;"></i>
+                <span>BPJS</span>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal" id="payModal">
+        <div class="modal-content">
+            <h3 id="modalTitle" style="margin-bottom: 20px;">Layanan</h3>
+            <label>Nomor Pelanggan / HP</label>
+            <input type="number" placeholder="Masukkan nomor...">
+            
+            <label>Pilih Nominal</label>
+            <select>
+                <option>Rp 50.000</option>
+                <option>Rp 100.000</option>
+                <option>Rp 200.000</option>
+                <option>Rp 500.000</option>
+            </select>
+
+            <button class="btn-confirm" onclick="processPay()">Konfirmasi Pembayaran</button>
+            <button onclick="closeModal()" style="width: 100%; background: none; border: none; margin-top: 15px; color: #999; cursor: pointer;">Batal</button>
+        </div>
+    </div>
+
+   <script>
+    function openModal(title) {
+        document.getElementById('modalTitle').innerText = title;
+        document.getElementById('payModal').style.display = 'flex';
+        // Reset input saat buka modal
+        document.querySelector('#payModal input').value = "";
+    }
+
+    function closeModal() {
+        document.getElementById('payModal').style.display = 'none';
+    }
+
+    function processPay() {
+        const layanan = document.getElementById('modalTitle').innerText;
+        const noPelanggan = document.querySelector('#payModal input').value;
+        const nominalStr = document.querySelector('#payModal select').value;
+        
+        // Ambil angka saja dari string "Rp 50.000"
+        const nominal = parseInt(nominalStr.replace(/\D/g, ''));
+        const currentSaldo = parseInt(localStorage.getItem('saldo')) || 52750000;
+
+        if (!noPelanggan) {
+            return alert("Masukkan nomor pelanggan/HP terlebih dahulu!");
+        }
+
+        if (nominal > currentSaldo) {
+            return alert("Saldo Anda tidak mencukupi untuk pembayaran ini.");
+        }
+
+        // --- PROSES TRANSAKSI ---
+        
+        // 1. Potong Saldo
+        const saldoBaru = currentSaldo - nominal;
+        localStorage.setItem('saldo', saldoBaru);
+
+        // 2. Catat ke Riwayat
+        const riwayat = JSON.parse(localStorage.getItem('riwayat')) || [];
+        const transaksiBaru = {
+            nama: layanan + " (" + noPelanggan + ")",
+            kategori: "Pembayaran",
+            tanggal: "26 Mar 2026",
+            jumlah: nominal,
+            tipe: "expense" // Uang keluar
+        };
+        riwayat.push(transaksiBaru);
+        localStorage.setItem('riwayat', JSON.stringify(riwayat));
+
+        // 3. Notifikasi & Redirect
+        alert("✅ Pembayaran " + layanan + " sebesar " + nominalStr + " BERHASIL!\nSaldo Anda sekarang: Rp " + saldoBaru.toLocaleString('id-ID'));
+        
+        closeModal();
+        window.location.href = 'dashboard.html'; // Balik ke dashboard buat cek saldo
+    }
+</script>
+</body>
+</html>

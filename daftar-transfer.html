@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Favorit - Senja Bank</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #0a3d62; --accent: #38ada9; --bg: #f4f7f6; --white: #ffffff; --text: #2d3436; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg); color: var(--text); }
+
+        /* SIDEBAR */
+        .sidebar { width: 260px; height: 100vh; background: var(--primary); position: fixed; padding: 30px 20px; color: white; z-index: 100; }
+        .sidebar .logo { font-size: 22px; font-weight: 700; margin-bottom: 50px; text-align: center; }
+        .nav-menu { list-style: none; }
+        .nav-menu li { margin-bottom: 15px; }
+        .nav-menu a { 
+            color: rgba(255,255,255,0.7); text-decoration: none; display: flex; 
+            align-items: center; padding: 12px 15px; border-radius: 10px; transition: 0.3s; 
+        }
+        .nav-menu a:hover { background: rgba(255,255,255,0.1); color: white; }
+        .nav-menu a.active { background: var(--accent); color: white; }
+        .nav-menu i { margin-right: 15px; width: 20px; }
+
+        .main-content { margin-left: 260px; padding: 40px; min-height: 100vh; }
+        
+        /* CARD & INPUT */
+        .crud-card { background: var(--white); padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .input-group { display: flex; gap: 10px; margin-bottom: 30px; background: #f9f9f9; padding: 20px; border-radius: 15px; }
+        input { flex: 1; padding: 12px; border: 1.5px solid #eee; border-radius: 10px; outline: none; transition: 0.3s; }
+        input:focus { border-color: var(--accent); }
+        .btn-add { background: var(--accent); color: white; border: none; padding: 12px 25px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+
+        /* LIST ITEM */
+        .fav-list { list-style: none; }
+        .fav-item { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 20px; border-bottom: 1px solid #f1f1f1; transition: 0.3s;
+        }
+        .fav-item:hover { background: #fafafa; border-radius: 10px; }
+        .btn-action { border: none; background: #f4f7f6; cursor: pointer; margin-left: 8px; font-size: 1rem; width: 40px; height: 40px; border-radius: 50%; transition: 0.3s; }
+        .btn-edit { color: #f1c40f; }
+        .btn-edit:hover { background: #fef9e7; }
+        .btn-delete { color: #e74c3c; }
+        .btn-delete:hover { background: #fdedec; }
+
+        /* MODAL POP-UP */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(5px); z-index: 9999;
+            justify-content: center; align-items: center;
+        }
+        .modal-content { background: white; padding: 30px; border-radius: 20px; width: 400px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); text-align: center; }
+        .modal-footer { display: flex; gap: 10px; margin-top: 25px; }
+        .btn-cancel { flex: 1; background: #eee; border: none; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+        .btn-update { flex: 2; background: var(--accent); color: white; border: none; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo"><i class="fas fa-university"></i> SENJA</div>
+        <ul class="nav-menu">
+            <li><a href="dashboard.html"><i class="fas fa-th-large"></i> <span>Dashboard</span></a></li>
+            <li><a href="transfer.html"><i class="fas fa-exchange-alt"></i> <span>Transfer</span></a></li>
+            <li><a href="daftar-transfer.html" class="active"><i class="fas fa-star"></i> <span>Daftar Favorit</span></a></li>
+            <li><a href="pembayaran.html"><i class="fas fa-file-invoice-dollar"></i> <span>Pembayaran</span></a></li>
+            <li><a href="riwayat.html"><i class="fas fa-history"></i> <span>Riwayat</span></a></li>
+            <li style="margin-top: 100px;"><a href="index.html" style="color: #ff7675;"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <div style="margin-bottom: 30px;">
+            <h2>Kelola Daftar Rekening</h2>
+            <p style="opacity: 0.6;">Simpan rekening yang sering Anda gunakan agar transfer lebih cepat.</p>
+        </div>
+
+        <div class="crud-card">
+            <div class="input-group">
+                <input type="text" id="fav-name" placeholder="Nama Penerima">
+                <input type="number" id="fav-acc" placeholder="Nomor Rekening">
+                <button class="btn-add" onclick="addRekening()"><i class="fas fa-plus"></i> Simpan</button>
+            </div>
+
+            <ul class="fav-list" id="rekening-list">
+                </ul>
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="editModal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 20px;"><i class="fas fa-edit"></i> Edit Rekening</h3>
+            <div style="text-align: left;">
+                <input type="hidden" id="modal-edit-index">
+                <label style="font-size: 0.8rem; font-weight: 700; color: var(--primary);">NAMA PENERIMA</label>
+                <input type="text" id="modal-fav-name" style="width: 100%; margin: 8px 0 20px 0;">
+                
+                <label style="font-size: 0.8rem; font-weight: 700; color: var(--primary);">NOMOR REKENING</label>
+                <input type="number" id="modal-fav-acc" style="width: 100%; margin: 8px 0 0 0;">
+            </div>
+            
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeModal()">Batal</button>
+                <button class="btn-update" onclick="updateRekening()">Simpan Perubahan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // AUTH GUARD
+        if (localStorage.getItem('isLoggedIn') !== 'true') {
+            window.location.href = 'index.html';
+        }
+
+        let daftarFavorit = JSON.parse(localStorage.getItem('daftarFavorit')) || [];
+
+        function renderList() {
+            const listElement = document.getElementById('rekening-list');
+            listElement.innerHTML = "";
+            
+            if (daftarFavorit.length === 0) {
+                listElement.innerHTML = `<div style="text-align:center; padding:40px; opacity:0.5;">
+                    <i class="fas fa-folder-open" style="font-size: 3rem; margin-bottom:10px;"></i>
+                    <p>Belum ada daftar favorit.</p>
+                </div>`;
+                return;
+            }
+
+            daftarFavorit.forEach((item, index) => {
+                listElement.innerHTML += `
+                    <li class="fav-item">
+                        <div>
+                            <span style="font-weight: 700; font-size: 1.1rem;">${item.nama}</span><br>
+                            <small style="color: var(--accent); font-weight: 600;">Senja Bank • ${item.norek}</small>
+                        </div>
+                        <div>
+                            <button class="btn-action btn-edit" onclick="openEditModal(${index})"><i class="fas fa-pencil-alt"></i></button>
+                            <button class="btn-action btn-delete" onclick="deleteRekening(${index})"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </li>
+                `;
+            });
+        }
+
+        // CREATE
+        function addRekening() {
+            const nama = document.getElementById('fav-name').value;
+            const norek = document.getElementById('fav-acc').value;
+
+            if (!nama || !norek) return alert("Harap isi semua data!");
+
+            daftarFavorit.push({ nama, norek, bank: "Senja Bank" });
+            saveToStorage();
+            document.getElementById('fav-name').value = "";
+            document.getElementById('fav-acc').value = "";
+        }
+
+        // OPEN MODAL (EDIT)
+        function openEditModal(index) {
+            const data = daftarFavorit[index];
+            document.getElementById('modal-fav-name').value = data.nama;
+            document.getElementById('modal-fav-acc').value = data.norek;
+            document.getElementById('modal-edit-index').value = index;
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        // UPDATE
+        function updateRekening() {
+            const index = document.getElementById('modal-edit-index').value;
+            const nama = document.getElementById('modal-fav-name').value;
+            const norek = document.getElementById('modal-fav-acc').value;
+
+            if (!nama || !norek) return alert("Data tidak boleh kosong!");
+
+            daftarFavorit[index] = { nama, norek, bank: "Senja Bank" };
+            saveToStorage();
+            closeModal();
+        }
+
+        // DELETE
+        function deleteRekening(index) {
+            if (confirm("Hapus " + daftarFavorit[index].nama + " dari favorit?")) {
+                daftarFavorit.splice(index, 1);
+                saveToStorage();
+            }
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('daftarFavorit', JSON.stringify(daftarFavorit));
+            renderList();
+        }
+
+        // Close modal if click outside
+        window.onclick = function(event) {
+            if (event.target == document.getElementById('editModal')) closeModal();
+        }
+
+        window.onload = renderList;
+    </script>
+</body>
+</html>

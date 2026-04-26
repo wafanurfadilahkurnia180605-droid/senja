@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transfer Dana - Senja Bank</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #0a3d62;
+            --accent: #38ada9;
+            --bg: #f4f7f6;
+            --white: #ffffff;
+            --text: #2d3436;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg); color: var(--text); }
+
+        .sidebar { width: 260px; height: 100vh; background: var(--primary); position: fixed; padding: 30px 20px; color: white; }
+        .sidebar .logo { font-size: 22px; font-weight: 700; margin-bottom: 50px; text-align: center; }
+        .sidebar .logo span { color: var(--accent); }
+        .nav-menu { list-style: none; }
+        .nav-menu li { margin-bottom: 15px; }
+        .nav-menu a { color: rgba(255,255,255,0.7); text-decoration: none; display: flex; align-items: center; padding: 12px 15px; border-radius: 10px; transition: 0.3s; }
+        .nav-menu a.active { background: var(--accent); color: white; }
+        .nav-menu i { margin-right: 15px; width: 20px; }
+
+        .main-content { margin-left: 260px; padding: 40px; }
+
+        .transfer-container { max-width: 650px; margin: 0 auto; }
+        .card { background: var(--white); padding: 35px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; color: var(--primary); }
+        
+        select, input {
+            width: 100%; padding: 14px; border: 1.5px solid #eee; border-radius: 12px;
+            font-size: 1rem; outline: none; transition: 0.3s; background: #fafafa;
+        }
+        select:focus, input:focus { border-color: var(--accent); background: white; }
+
+        .account-info { 
+            background: #e3f2fd; padding: 15px; border-radius: 10px; margin-top: 10px; 
+            display: none; border-left: 4px solid var(--primary);
+        }
+
+        .summary-box {
+            background: #f8f9fa; padding: 20px; border-radius: 15px; margin-top: 25px;
+            border: 1px dashed #ddd;
+        }
+        .summary-item { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.95rem; }
+        .total-row { border-top: 1px solid #eee; padding-top: 10px; font-weight: 700; color: var(--primary); }
+
+        .btn-send {
+            width: 100%; padding: 16px; background: var(--primary); color: white;
+            border: none; border-radius: 12px; font-weight: 600; font-size: 1rem;
+            cursor: pointer; transition: 0.3s; margin-top: 25px;
+        }
+        .btn-send:hover { background: var(--accent); transform: translateY(-2px); }
+
+        .overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); z-index: 9999; justify-content: center; align-items: center;
+        }
+        .receipt { background: white; padding: 30px; border-radius: 20px; width: 90%; max-width: 400px; text-align: center; }
+
+        /* Styling Modal PIN */
+.pin-overlay {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85); z-index: 10000; justify-content: center; align-items: center;
+}
+.pin-card {
+    background: white; padding: 30px; border-radius: 20px; text-align: center; width: 320px;
+}
+.pin-inputs { display: flex; gap: 10px; justify-content: center; margin: 20px 0; }
+.pin-field {
+    width: 40px; height: 50px; text-align: center; font-size: 1.5rem; 
+    border: 2px solid #eee; border-radius: 10px; background: #f8f9fa;
+}
+.pin-field:focus { border-color: var(--accent); outline: none; }
+
+/* Pastikan bagian ini ada di dalam tag <style> setiap file */
+
+.sidebar { 
+    width: 260px; height: 100vh; background: var(--primary); 
+    position: fixed; padding: 30px 20px; color: white; z-index: 100; 
+}
+
+.nav-menu { list-style: none; margin-top: 20px; }
+
+.nav-menu li { margin-bottom: 10px; }
+
+.nav-menu a { 
+    color: rgba(255,255,255,0.7); 
+    text-decoration: none; 
+    display: flex; 
+    align-items: center; 
+    padding: 12px 15px; 
+    border-radius: 10px; 
+    transition: 0.3s ease; /* Ini yang bikin transisi hover halus */
+}
+
+/* EFEK HOVER: Saat kursor di atas menu */
+.nav-menu a:hover { 
+    background: rgba(255,255,255,0.15); 
+    color: white; 
+    transform: translateX(5px); /* Menu sedikit geser ke kanan saat di-hover */
+}
+
+/* MENU AKTIF: Menandakan halaman yang sedang dibuka */
+.nav-menu a.active { 
+    background: var(--accent); 
+    color: white; 
+    font-weight: 600;
+}
+
+.nav-menu i { margin-right: 15px; width: 20px; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo"><i class="fas fa-university"></i> <span>SENJA</span></div>
+        <ul class="nav-menu">
+    <li><a href="dashboard.html"><i class="fas fa-th-large"></i> <span>Dashboard</span></a></li>
+    <li><a href="transfer.html"><i class="fas fa-exchange-alt"></i> <span>Transfer</span></a></li>
+    <li><a href="daftar-transfer.html"><i class="fas fa-star"></i> <span>Daftar Favorit</span></a></li>
+    <li><a href="pembayaran.html"><i class="fas fa-file-invoice-dollar"></i> <span>Pembayaran</span></a></li>
+    <li><a href="riwayat.html"><i class="fas fa-history"></i> <span>Riwayat</span></a></li>
+    <li style="margin-top: 100px;"><a href="index.html" style="color: #ff7675;"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+</ul>
+    </aside>
+
+    <main class="main-content">
+        <div class="transfer-container">
+            <h2 style="margin-bottom: 25px;">Kirim Uang</h2>
+            
+            <div class="card">
+                <div class="form-group">
+                    <label>Bank Tujuan</label>
+                    <select id="bank-select" onchange="updateFee()">
+                        <option value="senja">Senja Bank (Sesama)</option>
+                        <option value="bca">Bank BCA</option>
+                        <option value="mandiri">Bank Mandiri</option>
+                        <option value="bri">Bank BRI</option>
+                        <option value="bifast">Bank Lain (BI-FAST)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Nomor Rekening</label>
+                    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                        <input type="number" id="target-acc" placeholder="Masukkan nomor rekening">
+                        <button onclick="checkAccount()" style="padding: 0 20px; border-radius: 12px; border: none; background: var(--accent); color: white; cursor: pointer;">Cek</button>
+                    </div>
+                    
+                    <button onclick="toggleFavList()" style="width: 100%; padding: 10px; background: #f0f0f0; border: 1px dashed #ccc; border-radius: 10px; cursor: pointer; font-size: 0.85rem; color: var(--primary);">
+                        <i class="fas fa-star" style="color: #f1c40f;"></i> Pilih dari Daftar Favorit
+                    </button>
+
+                    <div id="fav-selection" style="display: none; margin-top: 10px; border: 1px solid #eee; border-radius: 12px; max-height: 150px; overflow-y: auto; background: white;">
+                        <ul id="list-fav-items" style="list-style: none; padding: 0;"></ul>
+                    </div>
+
+                    <div id="acc-name-box" class="account-info">
+                        <small>Nama Penerima:</small><br>
+                        <strong id="acc-name-display">Mencari...</strong>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Nominal Transfer</label>
+                    <input type="number" id="amount" placeholder="Contoh: 50000" oninput="calculateTotal()">
+                </div>
+
+                <div class="summary-box">
+                    <div class="summary-item">
+                        <span>Biaya Admin</span>
+                        <span id="fee-display">Rp 0</span>
+                    </div>
+                    <div class="summary-item total-row">
+                        <span>Total Pembayaran</span>
+                        <span id="total-display">Rp 0</span>
+                    </div>
+                </div>
+
+                <button class="btn-send" onclick="confirmTransfer()">Konfirmasi Transfer</button>
+            </div>
+        </div>
+    </main>
+
+    <div class="overlay" id="success-overlay">
+        <div class="receipt">
+            <i class="fas fa-check-circle" style="font-size: 4rem; color: var(--accent); margin-bottom: 15px;"></i>
+            <h3>Transfer Berhasil!</h3>
+            <p style="margin: 15px 0; font-size: 0.9rem; color: #666;">Dana telah berhasil dikirim ke rekening tujuan.</p>
+            <hr style="border: none; border-top: 1px dashed #eee; margin-bottom: 15px;">
+            <button class="btn-send" style="margin-top: 0;" onclick="window.location.href='dashboard.html'">Selesai</button>
+        </div>
+    </div>
+
+    <script>
+        // Cek apakah user sudah login
+        if (localStorage.getItem('isLoggedIn') !== 'true') {
+        alert("Akses ditolak! Silakan login terlebih dahulu.");
+        window.location.href = 'index.html'; // Lempar balik ke login
+        }
+        // Hitung Biaya Admin
+        function updateFee() {
+            const bank = document.getElementById('bank-select').value;
+            let fee = 0;
+            if(bank === 'bifast') fee = 2500;
+            else if(bank !== 'senja') fee = 6500;
+            
+            document.getElementById('fee-display').innerText = "Rp " + fee.toLocaleString('id-ID');
+            calculateTotal();
+        }
+
+        // Hitung Total Keseluruhan
+        function calculateTotal() {
+            const amount = parseInt(document.getElementById('amount').value) || 0;
+            const feeText = document.getElementById('fee-display').innerText.replace(/\D/g, '');
+            const fee = parseInt(feeText);
+            const total = amount + fee;
+            document.getElementById('total-display').innerText = "Rp " + total.toLocaleString('id-ID');
+        }
+
+        // Cek Nama Rekening Manual
+        function checkAccount() {
+            const accNum = document.getElementById('target-acc').value;
+            if(!accNum) return alert("Masukkan nomor rekening!");
+            
+            const box = document.getElementById('acc-name-box');
+            const nameDisplay = document.getElementById('acc-name-display');
+            
+            box.style.display = 'block';
+            nameDisplay.innerText = "Memverifikasi...";
+            
+            setTimeout(() => {
+                nameDisplay.innerText = "ANDI PRATAMA"; 
+            }, 800);
+        }
+
+        // Global variable untuk menyimpan data transfer sementara
+let temporaryTransferData = null;
+
+function confirmTransfer() {
+    const amount = parseInt(document.getElementById('amount').value);
+    const name = document.getElementById('acc-name-display').innerText;
+    const currentSaldo = parseInt(localStorage.getItem('saldo')) || 52750000;
+
+    if (!amount || amount <= 0) return alert("Nominal tidak valid!");
+    if (name === "Mencari...") return alert("Cek rekening dulu!");
+
+    // Simpan data ke variabel sementara
+    temporaryTransferData = { amount, name, currentSaldo };
+
+    // Tampilkan Modal PIN
+    document.getElementById('pin-modal').style.display = 'flex';
+    document.getElementById('pin-input').focus();
+}
+
+function verifyPin() {
+    const pin = document.getElementById('pin-input').value;
+    
+    // PIN Default simulasi: 123456
+    if (pin === "123456") {
+        executeTransfer(); // Panggil fungsi potong saldo yang asli
+    } else {
+        alert("PIN Salah! Coba lagi (Hint: 123456)");
+        document.getElementById('pin-input').value = "";
+    }
+}
+
+function executeTransfer() {
+    const { amount, name, currentSaldo } = temporaryTransferData;
+    const feeText = document.getElementById('fee-display').innerText.replace(/\D/g, '');
+    const totalPotong = amount + parseInt(feeText);
+
+    // Potong Saldo & Simpan Riwayat
+    localStorage.setItem('saldo', currentSaldo - totalPotong);
+    
+    const riwayat = JSON.parse(localStorage.getItem('riwayat')) || [];
+    riwayat.push({
+        nama: "Transfer ke " + name,
+        kategori: "Transfer",
+        tanggal: new Date().toLocaleDateString('id-ID'),
+        jumlah: amount,
+        tipe: "expense"
+    });
+    localStorage.setItem('riwayat', JSON.stringify(riwayat));
+
+    // Tutup Modal & Tampilkan Sukses
+    closePinModal();
+    document.getElementById('success-overlay').style.display = 'flex';
+}
+
+function closePinModal() {
+    document.getElementById('pin-modal').style.display = 'none';
+    document.getElementById('pin-input').value = "";
+}
+
+        // Toggle Daftar Favorit
+        function toggleFavList() {
+            const div = document.getElementById('fav-selection');
+            const listContainer = document.getElementById('list-fav-items');
+            const daftarFavorit = JSON.parse(localStorage.getItem('daftarFavorit')) || [];
+
+            if (div.style.display === 'none') {
+                div.style.display = 'block';
+                listContainer.innerHTML = ""; 
+
+                if (daftarFavorit.length === 0) {
+                    listContainer.innerHTML = "<li style='padding:15px; font-size:0.8rem; text-align:center; color:#999;'>Belum ada daftar favorit.</li>";
+                } else {
+                    daftarFavorit.forEach(item => {
+                        listContainer.innerHTML += `
+                            <li onclick="pilihRekening('${item.norek}', '${item.nama}')" 
+                                style="padding: 12px 15px; border-bottom: 1px solid #f9f9f9; cursor: pointer; transition: 0.2s;"
+                                onmouseover="this.style.background='#f4f7f6'" 
+                                onmouseout="this.style.background='white'">
+                                <strong>${item.nama}</strong> <br>
+                                <small style="opacity:0.6;">${item.norek}</small>
+                            </li>
+                        `;
+                    });
+                }
+            } else {
+                div.style.display = 'none';
+            }
+        }
+
+        function pilihRekening(norek, nama) {
+            document.getElementById('target-acc').value = norek;
+            document.getElementById('acc-name-box').style.display = 'block';
+            document.getElementById('acc-name-display').innerText = nama.toUpperCase();
+            document.getElementById('fav-selection').style.display = 'none';
+            calculateTotal();
+        }
+    </script>
+    <div class="pin-overlay" id="pin-modal">
+    <div class="pin-card">
+        <h3>Masukkan PIN</h3>
+        <p style="font-size: 0.8rem; color: #666;">Demi keamanan, masukkan 6 digit PIN Anda</p>
+        <div class="pin-inputs">
+            <input type="password" id="pin-input" maxlength="6" class="pin-field" style="width: 100%; letter-spacing: 15px;">
+        </div>
+        <button class="btn-send" onclick="verifyPin()">Konfirmasi PIN</button>
+        <button onclick="closePinModal()" style="background:none; border:none; color:red; margin-top:10px; cursor:pointer;">Batal</button>
+    </div>
+</div>
+</body>
+</html>

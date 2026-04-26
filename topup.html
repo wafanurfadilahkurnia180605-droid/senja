@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top Up Saldo - Senja Bank</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #0a3d62; --accent: #38ada9; --bg: #f4f7f6; --white: #ffffff; --text: #2d3436; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        
+        body { 
+            background-color: var(--bg); 
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Container Utama Tengah */
+        .container {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+        .back-link:hover { color: var(--accent); transform: translateX(-5px); }
+        .back-link i { margin-right: 8px; }
+
+        .topup-card { 
+            background: var(--white); 
+            padding: 40px; 
+            border-radius: 25px; 
+            box-shadow: 0 15px 35px rgba(10, 61, 98, 0.1); 
+        }
+
+        .header-section { text-align: center; margin-bottom: 30px; }
+        .header-section h2 { color: var(--primary); font-size: 1.8rem; }
+        .header-section p { opacity: 0.6; font-size: 0.9rem; margin-top: 5px; }
+        
+        .nominal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin: 25px 0; }
+        .nominal-item { 
+            padding: 18px; border: 2px solid #f1f1f1; border-radius: 15px; text-align: center; 
+            cursor: pointer; font-weight: 700; transition: 0.3s; color: var(--primary);
+        }
+        .nominal-item:hover { border-color: var(--accent); background: #f0fdfa; }
+        .nominal-item.selected { background: var(--accent); border-color: var(--accent); color: white; }
+
+        input[type="number"] {
+            width: 100%; padding: 15px; border: 2px solid #eee; border-radius: 12px; 
+            font-size: 1.1rem; outline: none; margin-top: 10px; transition: 0.3s;
+            text-align: center;
+        }
+        input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(56, 173, 169, 0.1); }
+
+        .label-text { font-weight: 700; color: var(--primary); font-size: 0.8rem; letter-spacing: 1px; display: block; margin-top: 20px; }
+
+        .btn-submit { 
+            width: 100%; background: var(--primary); color: white; border: none; 
+            padding: 18px; border-radius: 15px; font-weight: 700; font-size: 1rem;
+            cursor: pointer; margin-top: 35px; transition: 0.3s;
+        }
+        .btn-submit:hover { background: #082d49; transform: translateY(-2px); box-shadow: 0 10px 20px rgba(10, 61, 98, 0.2); }
+
+        /* MODAL PIN */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 61, 98, 0.8); backdrop-filter: blur(8px); z-index: 1000; justify-content: center; align-items: center;
+        }
+        .modal-content { background: white; padding: 40px; border-radius: 25px; width: 90%; max-width: 350px; text-align: center; }
+        #pin-input { width: 100%; padding: 15px; border: 2px solid #eee; border-radius: 12px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <a href="dashboard.html" class="back-link">
+            <i class="fas fa-arrow-left"></i> Kembali ke Dashboard
+        </a>
+
+        <div class="topup-card">
+            <div class="header-section">
+                <i class="fas fa-wallet" style="font-size: 2.5rem; color: var(--accent); margin-bottom: 15px;"></i>
+                <h2>Top Up Saldo</h2>
+                <p>Tambahkan saldo ke rekening Senja Bank Anda</p>
+            </div>
+
+            <span class="label-text">PILIH NOMINAL CEPAT</span>
+            <div class="nominal-grid">
+                <div class="nominal-item" onclick="setAmount(50000, this)">Rp 50rb</div>
+                <div class="nominal-item" onclick="setAmount(100000, this)">Rp 100rb</div>
+                <div class="nominal-item" onclick="setAmount(200000, this)">Rp 200rb</div>
+                <div class="nominal-item" onclick="setAmount(500000, this)">Rp 500rb</div>
+            </div>
+
+            <span class="label-text">JUMLAH LAIN (MIN. 10.000)</span>
+            <input type="number" id="manual-amount" placeholder="Masukkan jumlah..." oninput="clearSelection()">
+
+            <button class="btn-submit" onclick="requestTopUp()">Konfirmasi Pengisian</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="pinModal">
+        <div class="modal-content">
+            <h3 style="color: var(--primary);">Keamanan PIN</h3>
+            <p style="font-size: 0.85rem; color: #666; margin-top: 5px;">Masukkan 6 digit PIN Anda</p>
+            <input type="password" id="pin-input" maxlength="6" style="text-align: center; letter-spacing: 10px; font-size: 1.5rem;" placeholder="••••••">
+            <button class="btn-submit" onclick="validatePIN()" style="margin-top: 0;">Verifikasi & Bayar</button>
+            <button onclick="closeModal()" style="background:none; border:none; color:red; margin-top:15px; cursor:pointer; font-weight:600;">Batal</button>
+        </div>
+    </div>
+
+    <script>
+        // AUTH GUARD
+        if (localStorage.getItem('isLoggedIn') !== 'true') { window.location.href = 'index.html'; }
+
+        let currentSelectedAmount = 0;
+
+        function setAmount(val, element) {
+            currentSelectedAmount = val;
+            document.getElementById('manual-amount').value = "";
+            document.querySelectorAll('.nominal-item').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+        }
+
+        function clearSelection() {
+            currentSelectedAmount = 0;
+            document.querySelectorAll('.nominal-item').forEach(el => el.classList.remove('selected'));
+        }
+
+        function requestTopUp() {
+            const manual = document.getElementById('manual-amount').value;
+            const finalAmount = manual ? parseInt(manual) : currentSelectedAmount;
+
+            if (!finalAmount || finalAmount < 10000) {
+                return alert("Minimal Top Up adalah Rp 10.000");
+            }
+
+            window.tempAmount = finalAmount;
+            document.getElementById('pinModal').style.display = 'flex';
+        }
+
+        function closeModal() { 
+            document.getElementById('pinModal').style.display = 'none'; 
+            document.getElementById('pin-input').value = "";
+        }
+
+        function validatePIN() {
+            const pin = document.getElementById('pin-input').value;
+            if (pin === "123456") {
+                executeFinalTopUp();
+            } else {
+                alert("PIN Salah!");
+                document.getElementById('pin-input').value = "";
+            }
+        }
+
+        function executeFinalTopUp() {
+            let saldo = parseInt(localStorage.getItem('saldo')) || 52750000;
+            let riwayat = JSON.parse(localStorage.getItem('riwayat')) || [];
+            const amount = window.tempAmount;
+
+            saldo += amount;
+            localStorage.setItem('saldo', saldo);
+
+            riwayat.push({
+                nama: "Top Up Saldo",
+                kategori: "Top Up",
+                tanggal: new Date().toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' }),
+                jumlah: amount,
+                tipe: "income"
+            });
+            localStorage.setItem('riwayat', JSON.stringify(riwayat));
+
+            alert("Top Up Berhasil! Saldo bertambah Rp " + amount.toLocaleString('id-ID'));
+            window.location.href = 'dashboard.html';
+        }
+    </script>
+</body>
+</html>

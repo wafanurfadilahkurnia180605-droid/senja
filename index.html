@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Senja Bank</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0a3d62;
+            --accent: #38ada9;
+            --bg: #f4f7f6;
+            --white: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        
+        body { 
+            background: linear-gradient(135deg, var(--primary) 0%, #062c43 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #2d3436;
+        }
+
+        .login-card {
+            background: var(--white);
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        .logo span { color: var(--accent); }
+
+        p { color: #636e72; font-size: 0.9rem; margin-bottom: 30px; }
+
+        .form-group { text-align: left; margin-bottom: 20px; }
+        label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 8px; color: var(--primary); }
+        
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+        input:focus { border-color: var(--accent); }
+
+        .btn-login {
+            width: 100%;
+            padding: 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        .btn-login:hover {
+            background: var(--accent);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(56, 173, 169, 0.3);
+        }
+
+        .footer-text { margin-top: 25px; font-size: 0.8rem; color: #b2bec3; }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="logo"><i class="fas fa-university"></i> SENJA<span>BANK</span></div>
+        <p>Silakan masuk ke akun perbankan Anda</p>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Username / Email</label>
+                <input type="text" id="username" placeholder="admin" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn-login">Masuk Sekarang</button>
+        </form>
+
+        <div class="footer-text">
+            &copy; 2026 Senja Bank Aman & Terpercaya.
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault(); // Mencegah refresh halaman
+
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+
+            // Logika Login Sederhana (Bisa kamu ganti sesuai keinginan)
+            if (user === "admin" && pass === "123") {
+                
+                // --- BAGIAN PALING PENTING ---
+                // Simpan status login agar Auth Guard di halaman lain mengizinkan akses
+                localStorage.setItem('isLoggedIn', 'true');
+                
+                // Inisialisasi saldo awal jika belum ada
+                if (!localStorage.getItem('saldo')) {
+                    localStorage.setItem('saldo', 52750000);
+                }
+
+                alert("Login Berhasil! Selamat Datang.");
+                window.location.href = 'dashboard.html';
+                
+            } else {
+                alert("Username atau Password salah! (Coba admin / 123)");
+            }
+        });
+
+        // Opsional: Hapus status login lama setiap kali balik ke halaman login (Logout otomatis)
+        localStorage.removeItem('isLoggedIn');
+    </script>
+</body>
+</html>
